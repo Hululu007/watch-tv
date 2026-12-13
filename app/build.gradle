@@ -28,8 +28,10 @@ android {
         //   重复 HOME 去 10 秒 / 补偿重试早停），标准版升 6.7.0（两树恒差 1，自启版 6.7.1）。
         // R172：默认画面比例改「智能」（横屏铺满 / 竖屏原始）+ 手机端窗口固定 16:9 +
         //   刷新首页断网闭环，标准版升 6.7.2（两树恒差 1，自启版 6.7.3）。
-        versionCode 672
-        versionName "6.7.2"
+        // R174：全屏字幕（不纵向裁）+ 安装器三级兜底 + 启动自动检查更新 + 更新日志纯文本化，
+        //   标准版升 6.7.4（两树恒差 1，自启版 6.7.5）。
+        versionCode 674
+        versionName "6.7.4"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

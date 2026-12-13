@@ -6,6 +6,7 @@ import com.fongmi.android.tv.App;
 import com.fongmi.android.tv.BuildConfig;
 import com.fongmi.android.tv.R;
 import com.fongmi.android.tv.databinding.DialogUpdateBinding;
+import com.fongmi.android.tv.update.Markdown;
 import com.fongmi.android.tv.update.UpdateInfo;
 import com.fongmi.android.tv.update.UpdateService;
 import com.fongmi.android.tv.update.UpdateState;
@@ -61,7 +62,7 @@ public class UpdateDialog extends BaseAlertDialog {
         binding.log.setOnClickListener(v -> {
             UpdateInfo info = UpdateState.getInfo();
             if (info == null || info.getBody().isEmpty()) return;
-            UpdateLogDialog.create().subtitle(info.getVersion() + " · " + info.getDate()).content(info.getBody()).show(getParentFragmentManager(), null);
+            UpdateLogDialog.create().subtitle(info.getVersion() + " · " + info.getDate()).content(Markdown.plain(info.getBody())).show(getParentFragmentManager(), null);
         });
     }
 }
