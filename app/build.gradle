@@ -36,8 +36,9 @@ android {
         // R174：全屏字幕（不纵向裁）+ 安装器三级兜底 + 启动自动检查更新 + 更新日志纯文本化，
         //   标准版升 6.7.4（两树恒差 1，自启版 6.7.5）。
         // R176：更换应用包名为 com.watchtv.tv，随标准/自启两树同步升版（两树恒差 1）。
-        versionCode 676
-        versionName "6.7.6"
+        // R177：设置域新增「提交建议」入口（非破坏性改动），随标准/自启两树同步升版（两树恒差 1）。
+        versionCode 678
+        versionName "6.7.8"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]

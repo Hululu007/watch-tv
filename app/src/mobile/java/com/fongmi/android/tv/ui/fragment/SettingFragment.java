@@ -36,6 +36,7 @@ import com.fongmi.android.tv.ui.dialog.ThemeDialog;
 import com.fongmi.android.tv.utils.FileUtil;
 import com.fongmi.android.tv.utils.Notify;
 import com.fongmi.android.tv.utils.PermissionUtil;
+import com.fongmi.android.tv.utils.Util;
 import com.fongmi.android.tv.ui.dialog.UpdateDialog;
 import com.fongmi.android.tv.ui.dialog.UpdateProgressDialog;
 import com.fongmi.android.tv.update.UpdateCenter;
@@ -152,6 +153,7 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
         mBinding.danmaku.setOnClickListener(this::onDanmaku);
         mBinding.restore.setOnClickListener(this::onRestore);
         mBinding.version.setOnClickListener(this::onVersion);
+        mBinding.feedback.setOnClickListener(this::onFeedback);
         mBinding.vod.setOnLongClickListener(this::onVodEdit);
         mBinding.live.setOnLongClickListener(this::onLiveEdit);
         mBinding.wall.setOnLongClickListener(this::onWallEdit);
@@ -300,6 +302,11 @@ public class SettingFragment extends BaseFragment implements ConfigListener, The
 
     private void onThemeColor(View view) {
         ThemeDialog.show(this);
+    }
+
+    /** R177：设置页「提交建议」—— 手机直接交给浏览器打开。 */
+    private void onFeedback(View view) {
+        Util.openUrl(requireActivity(), Util.URL_FEEDBACK);
     }
 
     private void onVersion(View view) {
