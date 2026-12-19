@@ -130,11 +130,14 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
 
     /** R174：启动后多久开始静默检查更新；同一版本 24 小时内最多弹一次。 */
     private static final long UPDATE_CHECK_DELAY = 8_000L;
+    /** R179：首页前台期间每隔多久重新检查一次（手机长期不杀进程也能发现新版本）。 */
+    private static final long UPDATE_POLL_INTERVAL = 30 * 60 * 1000L;
+    /** R179：首页尚未就绪（播放页在前台等）时的短重试；不占用正常轮询周期。 */
+    private static final long UPDATE_POLL_RETRY = 10_000L;
     private static final long UPDATE_PROMPT_GAP = 24 * 60 * 60 * 1000L;
     private static final String PREF_UPDATE_CODE = "update_prompt_code";
     private static final String PREF_UPDATE_AT = "update_prompt_at";
 
-    private boolean updatePromptShown;
     private final Runnable mUpdateCheck = this::runUpdateCheck;
     private final UpdateState.Listener mUpdateListener = this::maybePromptUpdate;
 
@@ -785,7 +788,8 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     @Override
     protected void onResume() {
         super.onResume();
-        // R174：启动 / 回到首页挂一次静默检查；已有新版本时补弹（播放中错过的那次）。
+        // R174/R179：启动 / 回到首页先挂一轮检查，之后由 runUpdateCheck 每 30 分钟续排；
+        //   已有新版本时补弹（播放中错过的那次）。
         UpdateState.addListener(mUpdateListener);
         App.post(mUpdateCheck, UPDATE_CHECK_DELAY);
         maybePromptUpdate();
@@ -799,11 +803,17 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
     }
 
     /**
-     * 启动自动检查（R174）：只在首页真的在前台时才发请求（播放页在前台时整轮跳过）。
+     * 启动自动检查（R174/R179）：只在首页真的在前台时才发请求（播放页在前台时整轮跳过），
+     * 就绪后按 30 分钟续排下一轮，直到退到后台（onPause 撤销）。
      */
     private void runUpdateCheck() {
-        if (!isUpdatePromptable()) return;
+        if (isFinishing() || isDestroyed()) return;
+        if (!isUpdatePromptable()) {
+            App.post(mUpdateCheck, UPDATE_POLL_RETRY);
+            return;
+        }
         UpdateCenter.autoCheck();
+        App.post(mUpdateCheck, UPDATE_POLL_INTERVAL);
     }
 
     private boolean isUpdatePromptable() {
@@ -814,16 +824,15 @@ public class HomeActivity extends BaseActivity implements NavigationBarView.OnIt
      * 有新版本就弹一次（R174）：按「版本号 + 24 小时」节流，只在真正要弹时记账。
      */
     private void maybePromptUpdate() {
-        if (updatePromptShown) return;
         if (UpdateState.getPhase() != UpdateState.PHASE_AVAILABLE) return;
         if (!isUpdatePromptable()) return;
         UpdateInfo info = UpdateState.getInfo();
         if (info == null || info.versionCode() <= 0) return;
         long now = System.currentTimeMillis();
+        // R179：去重只看「已弹过的 versionCode」（同版本 24 小时最多一次）；轮询到更高版本立即再弹
         if (Prefers.getInt(PREF_UPDATE_CODE) == info.versionCode() && now - Prefers.getLong(PREF_UPDATE_AT) < UPDATE_PROMPT_GAP) return;
         Prefers.put(PREF_UPDATE_CODE, info.versionCode());
         Prefers.put(PREF_UPDATE_AT, now);
-        updatePromptShown = true;
         UpdateDialog.create().show(getSupportFragmentManager(), null);
     }
 

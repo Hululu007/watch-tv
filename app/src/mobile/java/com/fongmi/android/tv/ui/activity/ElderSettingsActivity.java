@@ -181,7 +181,7 @@ public class ElderSettingsActivity extends BaseActivity {
         // 重建本页让新档位立即生效，并重新加载配置、广播刷新，让首页与历史页同步到默认外观。
         recreate();
         initConfig();
-        // 与电视端同口径：size() 是「尺寸类」事件，恢复默认可能把图片尺寸打回「中」，
+        // 与电视端同口径：size() 是「尺寸类」事件，恢复默认可能把图片尺寸打回平台默认（手机为「大」），
         // 必须发它让列表按新列数重排（VodFragment 的 SIZE 分支）；home()/history() 只刷内容。
         RefreshEvent.size();
         RefreshEvent.home();
